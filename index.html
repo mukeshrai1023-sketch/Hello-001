@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Card Spend Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">&#128179;</span>
+        <span class="logo-text">SpendWise</span>
+      </div>
+      <p class="header-sub">Credit Card Spend Manager</p>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <main class="container">
+
+    <!-- Summary Cards -->
+    <section class="section">
+      <h2 class="section-title">Card Overview</h2>
+      <div class="cards-grid" id="cards-grid">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+    <!-- Charts Row -->
+    <section class="section charts-row">
+      <div class="chart-box">
+        <h3 class="chart-title">Spending by Card</h3>
+        <canvas id="cardChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3 class="chart-title">Spending by Category</h3>
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Add Transaction -->
+    <section class="section">
+      <h2 class="section-title">Add Transaction</h2>
+      <form class="txn-form" id="txn-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="txn-card">Credit Card</label>
+            <select id="txn-card" required>
+              <option value="">-- Select Card --</option>
+              <option value="ICICI">ICICI</option>
+              <option value="SBI">SBI</option>
+              <option value="IndusInd">IndusInd</option>
+              <option value="Axis">Axis</option>
+              <option value="ODICICI">ODICICI</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="txn-amount">Amount (&#8377;)</label>
+            <input type="number" id="txn-amount" placeholder="0.00" min="0.01" step="0.01" required />
+          </div>
+          <div class="form-group">
+            <label for="txn-date">Date</label>
+            <input type="date" id="txn-date" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="txn-category">Category</label>
+            <select id="txn-category" required>
+              <option value="">-- Select Category --</option>
+              <option value="Food & Dining">Food &amp; Dining</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Travel">Travel</option>
+              <option value="Fuel">Fuel</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Healthcare">Healthcare</option>
+              <option value="Utilities">Utilities</option>
+              <option value="Groceries">Groceries</option>
+              <option value="Education">Education</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group form-group--wide">
+            <label for="txn-desc">Description</label>
+            <input type="text" id="txn-desc" placeholder="e.g. Swiggy order" />
+          </div>
+          <div class="form-group form-group--action">
+            <button type="submit" class="btn btn-primary">+ Add</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Transactions Table -->
+    <section class="section">
+      <div class="table-header">
+        <h2 class="section-title">Transaction History</h2>
+        <div class="filters">
+          <select id="filter-card" class="filter-select">
+            <option value="all">All Cards</option>
+            <option value="ICICI">ICICI</option>
+            <option value="SBI">SBI</option>
+            <option value="IndusInd">IndusInd</option>
+            <option value="Axis">Axis</option>
+            <option value="ODICICI">ODICICI</option>
+          </select>
+          <select id="filter-category" class="filter-select">
+            <option value="all">All Categories</option>
+            <option value="Food & Dining">Food &amp; Dining</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Travel">Travel</option>
+            <option value="Fuel">Fuel</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Utilities">Utilities</option>
+            <option value="Groceries">Groceries</option>
+            <option value="Education">Education</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="month" id="filter-month" class="filter-select" />
+          <button class="btn btn-outline" id="clear-filters">Clear Filters</button>
+          <button class="btn btn-danger" id="clear-all-btn">Clear All</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="txn-table" id="txn-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date</th>
+              <th>Card</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Amount</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="txn-tbody">
+            <!-- Injected by JS -->
+          </tbody>
+        </table>
+        <p class="empty-msg" id="empty-msg">No transactions yet. Add one above!</p>
+      </div>
+
+      <div class="table-footer">
+        <span id="txn-count">0 transactions</span>
+        <span class="total-label">Filtered Total: <strong id="filtered-total">&#8377;0.00</strong></span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Delete Confirm Modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <p class="modal-text">Delete this transaction?</p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="modal-cancel">Cancel</button>
+        <button class="btn btn-danger" id="modal-confirm">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
