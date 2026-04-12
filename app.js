@@ -1,6 +1,5 @@
 'use strict';
 
-// ── Config ────────────────────────────────────────────────────────────────────
 const CARDS = [
   { key: 'ICICI',    cls: 'icici'    },
   { key: 'SBI',      cls: 'sbi'      },
@@ -11,8 +10,6 @@ const CARDS = [
 
 const STORAGE_KEY = 'cc_spendv2';
 
-// ── Storage ───────────────────────────────────────────────────────────────────
-// Shape: { ICICI: [ { id, amount, note, date }, … ], SBI: […], … }
 function loadData() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -26,15 +23,14 @@ function saveData(data) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
 function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 function formatINR(n) {
-  return '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return '\u20b9' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function formatDate(iso) {
-  if (!iso) return '—';
+  if (!iso) return '\u2014';
   const [y, m, d] = iso.split('-');
   return `${d}/${m}/${y}`;
 }
@@ -49,10 +45,8 @@ function lastDate(txns) {
   return txns.map(t => t.date).sort().at(-1);
 }
 
-// ── State ─────────────────────────────────────────────────────────────────────
 let activeCard = null;
 
-// ── Render tiles ──────────────────────────────────────────────────────────────
 function renderTiles() {
   const data  = loadData();
   const grid  = document.getElementById('cards-grid');
@@ -81,7 +75,6 @@ function renderTiles() {
   document.getElementById('grand-total').textContent = formatINR(grand);
 }
 
-// ── Panel ─────────────────────────────────────────────────────────────────────
 function togglePanel(key) {
   if (activeCard === key) {
     closePanel();
@@ -96,19 +89,12 @@ function openPanel(key) {
   const data  = loadData();
   const txns  = (data[key] || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
   const panel = document.getElementById('panel');
-  const card  = CARDS.find(c => c.key === key);
 
-  document.getElementById('panel-title').textContent = key + ' — Transactions';
-
-  // colour the panel header to match the card
-  panel.querySelector('.panel-header').style.borderLeft = `4px solid var(--${card.cls}-accent, #4f46e5)`;
-
-  // Reset form
+  document.getElementById('panel-title').textContent = key + ' \u2014 Transactions';
   document.getElementById('f-amount').value = '';
   document.getElementById('f-note').value   = '';
   document.getElementById('f-date').value   = todayISO();
 
-  // Transaction rows
   const list = document.getElementById('txn-list');
   list.innerHTML = '';
 
@@ -128,7 +114,6 @@ function openPanel(key) {
     });
   }
 
-  // Footer
   const total = cardTotal(data[key] || []);
   document.getElementById('panel-count').textContent =
     `${txns.length} transaction${txns.length !== 1 ? 's' : ''}`;
@@ -145,7 +130,6 @@ function closePanel() {
   renderTiles();
 }
 
-// ── Add transaction ───────────────────────────────────────────────────────────
 document.getElementById('add-form').addEventListener('submit', e => {
   e.preventDefault();
   if (!activeCard) return;
@@ -165,7 +149,6 @@ document.getElementById('add-form').addEventListener('submit', e => {
   openPanel(activeCard);
 });
 
-// ── Delete transaction ────────────────────────────────────────────────────────
 document.getElementById('txn-list').addEventListener('click', e => {
   const btn = e.target.closest('.txn-del');
   if (!btn || !activeCard) return;
@@ -179,8 +162,6 @@ document.getElementById('txn-list').addEventListener('click', e => {
   openPanel(activeCard);
 });
 
-// ── Close button ──────────────────────────────────────────────────────────────
 document.getElementById('panel-close').addEventListener('click', closePanel);
 
-// ── Init ──────────────────────────────────────────────────────────────────────
 renderTiles();

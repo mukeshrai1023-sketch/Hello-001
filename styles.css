@@ -68,7 +68,6 @@ body {
 .card-tile:hover  { transform: translateY(-4px); box-shadow: 0 10px 26px rgba(0,0,0,.2); }
 .card-tile.active { outline: 3px solid #fff; outline-offset: 2px; transform: translateY(-4px); box-shadow: 0 10px 26px rgba(0,0,0,.25); }
 
-/* decorative circle */
 .card-tile::after {
   content: '';
   position: absolute; right: -16px; bottom: -16px;
