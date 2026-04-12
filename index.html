@@ -10,28 +10,47 @@
 
   <header class="header">
     <span class="header-icon">&#128179;</span>
-    <div>
+    <div class="header-text">
       <div class="header-title">SpendWise</div>
       <div class="header-sub">Credit Card Spend Manager</div>
+    </div>
+    <div class="header-grand">
+      <div class="grand-label">Grand Total</div>
+      <div class="grand-amount" id="grand-total">&#8377;0.00</div>
     </div>
   </header>
 
   <main class="container">
-    <div class="cards-grid" id="cards-grid"></div>
-  </main>
 
-  <!-- Edit Modal -->
-  <div class="overlay" id="overlay">
-    <div class="modal">
-      <div class="modal-card-name" id="modal-card-name"></div>
-      <label class="modal-label">Total Spent (&#8377;)</label>
-      <input class="modal-input" id="modal-input" type="number" min="0" step="0.01" placeholder="0.00" />
-      <div class="modal-actions">
-        <button class="btn-cancel" id="btn-cancel">Cancel</button>
-        <button class="btn-save"   id="btn-save">Save</button>
+    <!-- 5 Card Tiles -->
+    <div class="cards-grid" id="cards-grid"></div>
+
+    <!-- Transaction Panel (shown below active card) -->
+    <div class="panel" id="panel" hidden>
+      <div class="panel-header">
+        <div class="panel-title" id="panel-title"></div>
+        <button class="panel-close" id="panel-close" title="Close">&#10005;</button>
+      </div>
+
+      <!-- Add spend form -->
+      <form class="add-form" id="add-form">
+        <input  class="f-input" id="f-amount" type="number" placeholder="Amount (&#8377;)" min="0.01" step="0.01" required />
+        <input  class="f-input" id="f-note"   type="text"   placeholder="Note (optional)" />
+        <input  class="f-input" id="f-date"   type="date"   required />
+        <button class="f-btn"   type="submit">+ Add</button>
+      </form>
+
+      <!-- Transaction list -->
+      <div class="txn-list" id="txn-list"></div>
+
+      <!-- Panel footer -->
+      <div class="panel-footer">
+        <span id="panel-count"></span>
+        <span class="panel-total">Total: <strong id="panel-total"></strong></span>
       </div>
     </div>
-  </div>
+
+  </main>
 
   <script src="app.js"></script>
 </body>
